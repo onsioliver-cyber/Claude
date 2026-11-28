@@ -225,7 +225,7 @@ textarea.inp{resize:vertical;min-height:110px;line-height:1.5}
 }
 </style>
 <canvas id="snow" aria-hidden="true"></canvas><canvas id="fx" aria-hidden="true"></canvas><div id="app"></div>
-<script type="application/json" id="ak-data">{"v":1,"settings":{"title":"Dias Road to Christmas","to":"Dia","from":"","intro":"24 Stationen bis Weihnachten. Jeden Morgen im Dezember öffnet sich ein Türchen, dahinter warten Musik, Bilder, kleine Filme, Links und ein paar Worte von mir.","year":2026,"unlockAll":false},"doors":{
+<script type="application/json" id="ak-data">{"v":1,"settings":{"title":"Dias Road to Christmas","to":"Dia","from":"","intro":"24 stops on the road to Christmas. Every morning in December a new door opens, with music, pictures, little films, links and a few words from me.","year":2026,"unlockAll":false},"doors":{
 "1":{"title":"Willkommen im Advent","text":"Ab heute gibt es jeden Morgen ein Türchen. Manche klingen, manche leuchten, manche führen dich irgendwohin.\n\nFang gemütlich an: Tee, Decke, Kerze.","kind":"text","ex":true},
 "2":{"title":"Zimtsterne backen","text":"Das Rezept für heute Abend. Den Teig über Nacht kühlen, dann klappt das Ausstechen viel leichter.","kind":"link","url":"https://www.chefkoch.de/rs/s0/zimtsterne/Rezepte.html","label":"Rezepte ansehen","ex":true},
 "3":{"title":"Driving Home for Christmas","text":"Lauter drehen. Mitsingen ist ausdrücklich erlaubt.","kind":"audio","url":"https://open.spotify.com/search/driving%20home%20for%20christmas","ex":true},
@@ -321,6 +321,7 @@ function safeUrl(u){
 }
 var MONTH='Dezember';
 function dateLabel(d){return d+'. '+MONTH;}
+function dateEN(d){return 'December '+d;}
 
 /* ---------- data ---------- */
 var KINDS=['text','image','video','audio','link'];
@@ -385,18 +386,19 @@ function adventInfo(){
   var label;
   var idxToday=as.findIndex(function(d){return dayDiff(d,t)===0;});
   var idxTomorrow=as.findIndex(function(d){return dayDiff(t,d)===1;});
-  if(idxToday>=0)label='Heute ist der '+(idxToday+1)+'. Advent.';
-  else if(idxTomorrow>=0)label='Morgen ist der '+(idxTomorrow+1)+'. Advent.';
-  else if(lit===0)label='Der erste Advent ist am '+as[0].getDate()+'. '+(as[0].getMonth()===10?'November':'Dezember')+'.';
-  else if(lit===4)label='Alle vier Kerzen brennen.';
-  else label=(lit===1?'Eine Kerze brennt.':WORD[lit].charAt(0).toUpperCase()+WORD[lit].slice(1)+' Kerzen brennen.');
+  var ORD=['first','second','third','fourth'];
+  if(idxToday>=0)label='Today is the '+ORD[idxToday]+' Sunday of Advent.';
+  else if(idxTomorrow>=0)label='Tomorrow is the '+ORD[idxTomorrow]+' Sunday of Advent.';
+  else if(lit===0)label='The first Sunday of Advent is '+(as[0].getMonth()===10?'November ':'December ')+as[0].getDate()+'.';
+  else if(lit===4)label='All four candles are burning.';
+  else label=(lit===1?'One candle is burning.':['','','Two','Three'][lit]+' candles are burning.');
   return{lit:lit,label:label};
 }
 function statusText(){
   var t=today(),y=S().year,first=new Date(y,11,1),eve=new Date(y,11,24);
-  if(t<first){var d=dayDiff(t,first);return d===1?'Morgen öffnet sich das erste Türchen.':'Noch '+d+' Nächte bis zum ersten Türchen.';}
-  if(t<=eve){var td=t.getDate(),left=24-td;return left===0?'Heiligabend. Das letzte Türchen wartet.':'Heute ist Türchen '+td+' dran. Noch '+left+' '+(left===1?'Nacht':'Nächte')+' bis Heiligabend.';}
-  return 'Frohe Weihnachten. Alle Türchen sind offen.';
+  if(t<first){var d=dayDiff(t,first);return d===1?'The first door opens tomorrow.':d+' more nights until the first door.';}
+  if(t<=eve){var td=t.getDate(),left=24-td;return left===0?'Christmas Eve. The last door is waiting.':'Today is door '+td+'. '+left+' more '+(left===1?'night':'nights')+' until Christmas Eve.';}
+  return 'Merry Christmas. Every door is open.';
 }
 
 /* ---------- layout ---------- */
@@ -412,7 +414,7 @@ function render(){
   wrap.append(topBar());
   heroEl=h('section',{class:'hero'});wrap.append(heroEl);renderHero();
   bannerEl=h('div');wrap.append(bannerEl);renderBanner();
-  boardEl=h('div',{class:'board',role:'region','aria-label':'Adventskalender mit 24 Türchen'});
+  boardEl=h('div',{class:'board',role:'region','aria-label':'Advent calendar with 24 doors'});
   gridEl=h('div',{class:'grid'});boardEl.append(gridEl);
   ORDER.forEach(function(day){var el=makeDoor(day);doorEls[day]=el;gridEl.append(el);});
   wrap.append(boardEl);
@@ -431,15 +433,15 @@ function renderTools(){
   if(!toolsEl)return;
   var my=$('#mark-year');if(my)my.textContent='Advent '+S().year;
   var kids=[
-    h('button',{class:'btn ghost',type:'button','aria-pressed':soundOn?'true':'false',title:soundOn?'Klang ausschalten':'Klang einschalten',onclick:function(){soundOn=!soundOn;lsSet('ak-sound',soundOn?'on':'off');renderTools();if(soundOn)chime();}},[ic(soundOn?'soundOn':'soundOff'),h('span',{text:soundOn?'Klang an':'Klang aus'})]),
-    h('button',{class:'btn',type:'button',onclick:openShare},[ic('share'),h('span',{text:'Teilen'})])
+    h('button',{class:'btn ghost',type:'button','aria-pressed':soundOn?'true':'false',title:soundOn?'Turn sound off':'Turn sound on',onclick:function(){soundOn=!soundOn;lsSet('ak-sound',soundOn?'on':'off');renderTools();if(soundOn)chime();}},[ic(soundOn?'soundOn':'soundOff'),h('span',{text:soundOn?'Sound on':'Sound off'})])
   ];
+  if(canEdit)kids.push(h('button',{class:'btn',type:'button',onclick:openShare},[ic('share'),h('span',{text:'Teilen'})]));
   if(canEdit)kids.push(h('button',{class:'btn'+(editing?' on':''),type:'button','aria-pressed':editing?'true':'false',onclick:function(){setEditing(!editing);}},[ic('pencil'),h('span',{text:editing?'Fertig':'Bearbeiten'})]));
   toolsEl.replaceChildren.apply(toolsEl,kids);
 }
 function renderHero(){
   var s=S(),ai=adventInfo();
-  var ded=[];if(s.to)ded.push('Für '+s.to);if(s.from)ded.push((s.to?'von ':'Von ')+s.from);
+  var ded=[];if(s.to)ded.push('For '+s.to);if(s.from)ded.push((s.to?'from ':'From ')+s.from);
   var candles=h('div',{class:'candles','aria-hidden':'true'});
   [0,1,2,3].forEach(function(i){
     var lit=i<ai.lit;var burnt=lit?(ai.lit-i-1)*12:0;
@@ -463,7 +465,7 @@ function renderProgress(){
   var dots=h('div',{class:'dots','aria-hidden':'true'});
   for(var i=1;i<=24;i++)dots.append(h('i',{class:opened.has(i)?'on':''}));
   dots.append(ic('star'));
-  progressEl.replaceChildren(h('div',{class:'progress'},[dots,h('span',{text:opened.size+' von 24 Türchen geöffnet'})]),h('p',{class:'fine',text:'Welche Türchen du schon geöffnet hast, merkt sich dein Browser.'}));
+  progressEl.replaceChildren(h('div',{class:'progress'},[dots,h('span',{text:opened.size+' of 24 doors opened'})]),h('p',{class:'fine',text:'Your browser remembers which doors you have opened.'}));
 }
 
 function makeDoor(day){
@@ -483,7 +485,7 @@ function updateDoor(day){
   el.classList.toggle('is-open',isOpen&&!editing);
   el.classList.toggle('today',todayDay()===day&&!opened.has(day));
   el.classList.toggle('selected',editing&&editorDay===day&&drawer&&drawer.classList.contains('open'));
-  el.setAttribute('aria-label','Türchen '+day+(editing?', bearbeiten':un?(isOpen?', geöffnet: '+(d.title||'ohne Titel'):', jetzt öffnen'):', öffnet am '+dateLabel(day)));
+  el.setAttribute('aria-label',editing?'Türchen '+day+' bearbeiten':'Door '+day+(un?(isOpen?', opened: '+(d.title||'untitled'):', open now'):', opens on '+dateEN(day)));
   /* inside */
   var inside=el.querySelector('.door-in');inside.replaceChildren();
   if(isOpen&&!editing){
@@ -496,7 +498,7 @@ function updateDoor(day){
   if(editing){
     var empty=isEmpty(d);
     el.append(h('span',{class:'ed-chip'+(empty?' empty':d.ex?' ex':'')},[ic(d.kind),h('span',{text:empty?'leer':d.ex?'Beispiel':KIND_LABEL[d.kind]})]));
-  }else if(todayDay()===day&&!opened.has(day)){el.append(h('span',{class:'tag-today',text:'Heute'}));}
+  }else if(todayDay()===day&&!opened.has(day)){el.append(h('span',{class:'tag-today',text:'Today'}));}
 }
 function refreshAll(){ORDER.forEach(updateDoor);renderHero();renderProgress();renderBanner();renderTools();}
 
@@ -684,7 +686,7 @@ function onDoorClick(day){
   if(editing){openEditor(day,'door');return;}
   if(!isUnlocked(day)){
     var el=doorEls[day];el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');
-    toast('Noch nicht. Türchen '+day+' öffnet sich am '+dateLabel(day)+'.');return;
+    toast('Not yet. Door '+day+' opens on '+dateEN(day)+'.');return;
   }
   var first=!opened.has(day);
   opened.add(day);saveOpened();updateDoor(day);renderProgress();
@@ -709,30 +711,30 @@ function service(u){
 function ctaLabel(d){
   var sv=service(d.url),nm=sv.name||sv.host;
   if(d.label)return d.label;
-  if(d.kind==='video')return 'Auf '+nm+' ansehen';
-  if(d.kind==='audio')return 'Auf '+nm+' anhören';
-  return nm+' öffnen';
+  if(d.kind==='video')return 'Watch on '+nm;
+  if(d.kind==='audio')return 'Listen on '+nm;
+  return 'Open '+nm;
 }
 function fmt(t){if(!isFinite(t))return '0:00';t=Math.max(0,Math.floor(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0');}
 function buildMedia(day,d){
   var box=h('div',{class:'media'});
   var src=hasMedia(d)?srcOf(d.media):'';
   function art(quiet){var cv=h('canvas',{class:'art','aria-hidden':'true'});box.append(cv);requestAnimationFrame(function(){drawArt(cv,day,quiet);});return cv;}
-  function missing(){box.replaceChildren();art();box.append(h('p',{class:'missing',text:'Diese Datei lässt sich hier gerade nicht laden.'}));}
+  function missing(){box.replaceChildren();art();box.append(h('p',{class:'missing',text:'This file cannot be loaded right now.'}));}
   if(d.kind==='image'&&src){
     box.append(h('div',{class:'blur',style:'background-image:url("'+src.replace(/"/g,'%22')+'")'}));
-    var im=h('img',{class:'photo',src:src,alt:d.title||('Bild hinter Türchen '+day)});im.onerror=missing;box.append(im);
+    var im=h('img',{class:'photo',src:src,alt:d.title||('Picture behind door '+day)});im.onerror=missing;box.append(im);
   }else if(d.kind==='video'&&src){
     var v=h('video',{src:src,controls:true,playsinline:true,preload:'metadata'});v.onerror=missing;box.append(v);
   }else if(d.kind==='audio'&&src){
     var cv=art();
     var au=h('audio',{src:src,preload:'metadata'});
-    var pp=h('button',{class:'pp',type:'button','aria-label':'Abspielen'},ic('play'));
-    var range=h('input',{type:'range',min:0,max:1000,value:0,'aria-label':'Position im Lied',id:'ak-seek'});
+    var pp=h('button',{class:'pp',type:'button','aria-label':'Play'},ic('play'));
+    var range=h('input',{type:'range',min:0,max:1000,value:0,'aria-label':'Song position',id:'ak-seek'});
     var tm=h('span',{class:'t',text:'0:00'});
     pp.onclick=function(){if(au.paused){var p=au.play();if(p&&p.catch)p.catch(function(){});}else au.pause();};
     au.onplay=function(){pp.replaceChildren(ic('pause'));pp.setAttribute('aria-label','Pause');cv.classList.add('spin');};
-    au.onpause=function(){pp.replaceChildren(ic('play'));pp.setAttribute('aria-label','Abspielen');cv.classList.remove('spin');};
+    au.onpause=function(){pp.replaceChildren(ic('play'));pp.setAttribute('aria-label','Play');cv.classList.remove('spin');};
     au.ontimeupdate=function(){if(au.duration)range.value=Math.round(au.currentTime/au.duration*1000);tm.textContent=fmt(au.currentTime)+' / '+fmt(au.duration);};
     au.onloadedmetadata=au.ontimeupdate;au.onerror=missing;
     range.oninput=function(){if(au.duration)au.currentTime=range.value/1000*au.duration;};
@@ -740,7 +742,7 @@ function buildMedia(day,d){
   }else if((d.kind==='video'||d.kind==='audio'||d.kind==='link')&&d.url){
     art(true);
     var sv=service(d.url);
-    box.append(h('div',{class:'linkcard'},[h('span',{class:'badge'},ic(d.kind==='link'?'link':d.kind)),h('span',{class:'svc',text:sv.name||(d.kind==='link'?'Ein Link für dich':d.kind==='video'?'Ein Video für dich':'Ein Lied für dich')}),h('span',{class:'host',text:sv.host})]));
+    box.append(h('div',{class:'linkcard'},[h('span',{class:'badge'},ic(d.kind==='link'?'link':d.kind)),h('span',{class:'svc',text:sv.name||(d.kind==='link'?'A link for you':d.kind==='video'?'A video for you':'A song for you')}),h('span',{class:'host',text:sv.host})]));
   }else{art();}
   return box;
 }
@@ -752,18 +754,18 @@ function showSheet(day){
   var keepFocus=sheetEl?null:document.activeElement;
   closeSheet();if(keepFocus)lastFocus=keepFocus;
   var d=door(day);
-  var x=h('button',{class:'icon-btn x',type:'button','aria-label':'Schließen',onclick:closeSheet},ic('close'));
-  var copy=h('div',{class:'copy'},[h('p',{class:'date',text:dateLabel(day)+', Türchen '+day}),h('h2',{text:d.title||('Türchen '+day)})]);
+  var x=h('button',{class:'icon-btn x',type:'button','aria-label':'Close',onclick:closeSheet},ic('close'));
+  var copy=h('div',{class:'copy'},[h('p',{class:'date',text:dateEN(day)+', door '+day}),h('h2',{text:d.title||('Door '+day)})]);
   if(d.text)copy.append(h('p',{class:'msg',text:d.text}));
   if((d.kind==='link'||((d.kind==='video'||d.kind==='audio')&&!hasMedia(d)))&&d.url)
     copy.append(h('a',{class:'btn gold cta',href:d.url,target:'_blank',rel:'noopener noreferrer'},[h('span',{text:ctaLabel(d)}),ic('ext')]));
-  if(!d.title&&!d.text&&!hasMedia(d)&&!d.url)copy.append(h('p',{class:'msg',text:'Hinter diesem Türchen ist noch nichts. Vielleicht kommt hier bald etwas hin.'}));
+  if(!d.title&&!d.text&&!hasMedia(d)&&!d.url)copy.append(h('p',{class:'msg',text:'Nothing behind this door yet. Check back soon.'}));
   var nt=navTargets(day);
   copy.append(h('div',{class:'nav'},[
-    nt.prev?h('button',{class:'btn ghost',type:'button',onclick:function(){showSheet(nt.prev);}},[ic('chevL'),h('span',{text:'Türchen '+nt.prev})]):h('span'),
-    nt.next?h('button',{class:'btn ghost',type:'button',onclick:function(){if(!opened.has(nt.next)&&!editing){opened.add(nt.next);saveOpened();updateDoor(nt.next);renderProgress();chime();}showSheet(nt.next);}},[h('span',{text:'Türchen '+nt.next}),ic('chevR')]):h('span')
+    nt.prev?h('button',{class:'btn ghost',type:'button',onclick:function(){showSheet(nt.prev);}},[ic('chevL'),h('span',{text:'Door '+nt.prev})]):h('span'),
+    nt.next?h('button',{class:'btn ghost',type:'button',onclick:function(){if(!opened.has(nt.next)&&!editing){opened.add(nt.next);saveOpened();updateDoor(nt.next);renderProgress();chime();}showSheet(nt.next);}},[h('span',{text:'Door '+nt.next}),ic('chevR')]):h('span')
   ]));
-  var sheet=h('div',{class:'sheet',role:'dialog','aria-modal':'true','aria-label':'Türchen '+day},[x,buildMedia(day,d),copy]);
+  var sheet=h('div',{class:'sheet',role:'dialog','aria-modal':'true','aria-label':'Door '+day},[x,buildMedia(day,d),copy]);
   sheetEl=h('div',{class:'scrim',onclick:function(e){if(e.target===sheetEl)closeSheet();}},sheet);
   document.body.append(sheetEl);
   if(!editing){suppressHash=true;try{location.hash='tuer-'+day;}catch(e){}setTimeout(function(){suppressHash=false;},50);}
@@ -783,7 +785,7 @@ function routeHash(){
   if(!m){if(sheetEl&&!editing)closeSheet();return;}
   var day=+m[1];if(day<1||day>24)return;
   if(isUnlocked(day)||editing){if(!opened.has(day)){opened.add(day);saveOpened();updateDoor(day);renderProgress();}showSheet(day);}
-  else toast('Türchen '+day+' öffnet sich am '+dateLabel(day)+'.');
+  else toast('Door '+day+' opens on '+dateEN(day)+'.');
 }
 addEventListener('hashchange',routeHash);
 
@@ -791,7 +793,7 @@ addEventListener('hashchange',routeHash);
 function openShare(){
   var keep=document.activeElement;closeSheet();lastFocus=keep;
   var s=S();
-  var text='Ich habe einen Adventskalender für '+(s.to&&s.to!=='dich'?s.to:'dich')+' gebaut. Ab dem 1. Dezember öffnet sich jeden Tag ein Türchen: [Link einfügen]';
+  var text=(s.to?s.to+', ':'')+'I made something for you: '+s.title+'. From December 1, a new door opens every morning. [Link einfügen]';
   var ta=h('textarea',{class:'share-msg',id:'ak-share-msg',text:text});
   var copyBtn=h('button',{class:'btn',type:'button',onclick:function(){
     var done=function(){toast('Nachricht kopiert.');};
