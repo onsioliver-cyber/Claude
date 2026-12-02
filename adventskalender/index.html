@@ -163,6 +163,8 @@ a{color:var(--champ)}
 .intro-ov .l{font-family:var(--display);font-style:italic;font-size:clamp(1.3rem,4.4vw,1.9rem);color:var(--snow);opacity:0;animation:rise 1s 1.4s var(--ease) forwards;text-shadow:0 2px 10px rgba(18,11,34,.8)}
 .intro-ov .h{margin-top:18px;padding:9px 18px;border-radius:999px;background:rgba(255,227,184,.16);border:1px solid rgba(255,227,184,.45);font-size:.88rem;color:var(--snow);opacity:0;animation:rise .8s 2.3s ease forwards}
 @keyframes rise{from{opacity:0;transform:translateY(14px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+.intro-ov .sp{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:10px 18px;border-radius:999px;background:linear-gradient(135deg,var(--champ),var(--peach));color:#3A1830;font-weight:700;font-size:.9rem;text-decoration:none;box-shadow:0 10px 26px -10px rgba(0,0,0,.7);opacity:0;animation:rise .8s 2.6s ease forwards}
+.intro-ov .sp svg{width:18px;height:18px}
 
 /* reveal */
 .scrim{position:fixed;inset:0;z-index:80;overflow-y:auto;overscroll-behavior:contain;background:radial-gradient(100% 70% at 50% 0%,rgba(238,143,170,.18),transparent 60%),rgba(16,9,30,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);animation:fade .4s ease;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(24px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
@@ -476,7 +478,7 @@ function renderHero(){
   kids.push(h('h1',{text:parts[1],'aria-label':s.title}));
   kids.push(h('p',{class:'status',text:statusText()}));
   if(nextUnlock())kids.push(h('p',{class:'count'},[nextLabel()+' ',h('b',{id:'hc',text:fmtLeft(nextUnlock()-new Date())})]));
-  if(s.playlist)kids.push(h('a',{class:'btn gold pl',href:s.playlist,target:'_blank',rel:'noopener noreferrer'},[ic('note'),h('span',{text:'Our Christmas Sounds'}),ic('ext')]));
+  if(s.playlist)kids.push(h('a',{class:'btn gold pl',href:s.playlist,target:'_blank',rel:'noopener noreferrer',onclick:function(){spotifyMode();}},[ic('note'),h('span',{text:'Play our Christmas Sounds'}),ic('ext')]));
   heroEl.replaceChildren.apply(heroEl,kids);
 }
 function renderBanner(){
@@ -719,6 +721,7 @@ function loadSong(){
 }
 loadSong();
 function nextSong(){stopMusic();songIdx=(songIdx+1)%SONGS.length;lsSet('ak-song',String(songIdx));loadSong();setTimeout(function(){startMusic();renderTools();toast('Now playing: '+SONGS[songIdx].name);},120);}
+function spotifyMode(){stopMusic();soundOn=false;lsSet('ak-sound','off');renderTools();setTimeout(function(){toast('Spotify opens with our Christmas Sounds. Press play there, then come back here.');},300);}
 var music={playing:false,el:null,timer:0,gain:null,start:0,i:0,loop:0,ducked:false};
 function ac(){actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();return actx;}
 function bell(at,f,dur,v){
@@ -872,6 +875,7 @@ function intro(done){
   ov.querySelector('.bg').style.backgroundImage='url("'+ART+'")';ov.querySelector('.bgb').style.backgroundImage='url("'+ART+'")';
   ov.querySelector('.g').textContent=greeting();
   ov.querySelector('.l').textContent=introLine();
+  if(S().playlist){var spa=h('a',{class:'sp',href:S().playlist,target:'_blank',rel:'noopener noreferrer'},[ic('note'),h('span',{text:'Play our Christmas Sounds on Spotify'})]);spa.addEventListener('click',function(e){e.stopPropagation();spotifyMode();end();});ov.querySelector('.inner').append(spa);}
   document.body.append(ov);
   var gone=false;
   function end(){if(gone)return;gone=true;ov.classList.add('out');setTimeout(function(){ov.remove();},1000);done();}
